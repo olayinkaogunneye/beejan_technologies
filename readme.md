@@ -112,51 +112,99 @@ This conceptual pipeline provides a unified, reliable, and scalable approach to 
 ```mermaid
 flowchart LR
 
+    %% ============================
+    %% SOURCES
+    %% ============================
     A1[Social Media Streaming]
     A2[Call Center Logs Batch]
     A3[SMS Complaints MicroBatch]
     A4[Website Forms Batch]
 
-    B1[Streaming Ingestion]
-    B2[Batch Ingestion]
+    %% ============================
+    %% INGESTION LAYER
+    %% ============================
+    B1[Streaming Ingestion Pipeline]
+    B2[Batch Ingestion Pipeline]
 
-    C1[RAW ZONE]
-    C2[CLEANED ZONE]
-    C3[CURATED ZONE]
+    %% ============================
+    %% RAW STORAGE
+    %% ============================
+    C1[RAW ZONE\nRaw Streaming Data\nRaw Batch Files]
 
-    D1[Cleaning]
-    D2[Standardization]
-    D3[Classification]
-    D4[Enrichment]
+    %% ============================
+    %% PROCESSING LAYER
+    %% ============================
+    D1[Cleaning Step]
+    D2[Standardization Step]
+    D3[Classification Step]
+    D4[Enrichment Step]
 
-    E1[Operational Serving]
-    E2[Analytical Serving]
+    %% ============================
+    %% CLEANED STORAGE
+    %% ============================
+    C2[CLEANED ZONE\nValidated Records\nUnified Schema]
 
-    F1[Orchestration and Monitoring]
-    G1[Deployment Datapops]
+    %% ============================
+    %% CURATED STORAGE
+    %% ============================
+    C3[CURATED ZONE\nCategorized Complaints\nEnriched Datasets]
 
+    %% ============================
+    %% SERVING LAYER
+    %% ============================
+    E1[Operational Serving\nDashboards\nKPIs\nMonitoring]
+    E2[Analytical Serving\nTrends\nSegmentation\nRoot Cause]
+
+    %% ============================
+    %% ORCHESTRATION AND MONITORING
+    %% ============================
+    F1[Orchestration and Monitoring\nScheduling\nDependencies\nAlerts]
+
+    %% ============================
+    %% DEPLOYMENT
+    %% ============================
+    G1[Deployment Datapops\nExecution Environment\nGovernance\n24 7 Availability]
+
+    %% ============================
+    %% CONNECTIONS
+    %% ============================
+
+    %% Sources to Ingestion
     A1 --> B1
     A2 --> B2
     A3 --> B2
     A4 --> B2
 
+    %% Ingestion to Raw Zone
     B1 --> C1
     B2 --> C1
 
+    %% Raw Zone through Processing
     C1 --> D1
     D1 --> D2
     D2 --> D3
     D3 --> D4
+
+    %% Processing to Cleaned Zone
     D4 --> C2
+
+    %% Cleaned to Curated
     C2 --> C3
 
+    %% Curated to Serving
     C3 --> E1
     C3 --> E2
 
+    %% Orchestration dotted links
     F1 -.-> B1
+    F1 -.-> B2
     F1 -.-> D1
+    F1 -.-> D4
     F1 -.-> C3
 
+    %% Deployment dotted links
+    G1 -.-> B1
     G1 -.-> B2
     G1 -.-> D4
     G1 -.-> E1
+    G1 -.-> E2
