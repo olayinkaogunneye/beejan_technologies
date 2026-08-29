@@ -108,58 +108,63 @@ This conceptual pipeline provides a unified, reliable, and scalable approach to 
 ---
 
 ## 6. Visual Explanation (Mermaid Diagram)
+
 ```mermaid
 flowchart LR
-    subgraph Sources
-        A1[Social Media (Streaming)]
-        A2[Call Center Logs (Batch)]
-        A3[SMS Complaints (Micro-Batch)]
-        A4[Website Forms (Batch)]
-    end
 
-    subgraph Ingestion
-        B1[Streaming Ingestion]
-        B2[Batch Ingestion]
-    end
+    %% SOURCES
+    A1([Social Media<br/>(Streaming)])
+    A2([Call Center Logs<br/>(Batch)])
+    A3([SMS Complaints<br/>(Micro-Batch)])
+    A4([Website Forms<br/>(Batch)])
 
-    subgraph Storage
-        C1[RAW ZONE]
-        C2[CLEANED / STANDARDIZED ZONE]
-        C3[CURATED / ANALYTICS ZONE]
-    end
+    %% INGESTION
+    B1([Streaming Ingestion])
+    B2([Batch Ingestion])
 
-    subgraph Processing
-        D1[Cleaning]
-        D2[Standardization]
-        D3[Classification]
-        D4[Enrichment]
-    end
+    %% STORAGE ZONES
+    C1([RAW ZONE])
+    C2([CLEANED / STANDARDIZED ZONE])
+    C3([CURATED / ANALYTICS ZONE])
 
-    subgraph Serving
-        E1[Operational Serving]
-        E2[Analytical Serving]
-    end
+    %% PROCESSING LAYER
+    D1([Cleaning])
+    D2([Standardization])
+    D3([Classification])
+    D4([Enrichment])
 
-    subgraph Orchestration
-        F1[Orchestration & Monitoring]
-    end
+    %% SERVING
+    E1([Operational Serving])
+    E2([Analytical Serving])
 
-    subgraph Deployment
-        G1[Deployment (Datapops)]
-    end
+    %% ORCHESTRATION & DEPLOYMENT
+    F1([Orchestration & Monitoring])
+    G1([Deployment (Datapops)])
 
+    %% CONNECTIONS
     A1 --> B1
     A2 --> B2
     A3 --> B2
     A4 --> B2
+
     B1 --> C1
     B2 --> C1
-    C1 --> D1 --> D2 --> D3 --> D4 --> C2 --> C3
+
+    C1 --> D1
+    D1 --> D2
+    D2 --> D3
+    D3 --> D4
+    D4 --> C2
+    C2 --> C3
+
     C3 --> E1
     C3 --> E2
+
+    %% DOTTED LINES (GitHub supports this syntax)
     F1 -.-> B1
     F1 -.-> D1
     F1 -.-> C3
-    G1 -.-> B1
-    G1 -.-> D1
+
+    G1 -.-> B2
+    G1 -.-> D4
     G1 -.-> E1
