@@ -112,36 +112,29 @@ This conceptual pipeline provides a unified, reliable, and scalable approach to 
 ```mermaid
 flowchart LR
 
-    %% SOURCES
-    A1([Social Media<br/>(Streaming)])
-    A2([Call Center Logs<br/>(Batch)])
-    A3([SMS Complaints<br/>(Micro-Batch)])
-    A4([Website Forms<br/>(Batch)])
+    A1[Social Media Streaming]
+    A2[Call Center Logs Batch]
+    A3[SMS Complaints MicroBatch]
+    A4[Website Forms Batch]
 
-    %% INGESTION
-    B1([Streaming Ingestion])
-    B2([Batch Ingestion])
+    B1[Streaming Ingestion]
+    B2[Batch Ingestion]
 
-    %% STORAGE ZONES
-    C1([RAW ZONE])
-    C2([CLEANED / STANDARDIZED ZONE])
-    C3([CURATED / ANALYTICS ZONE])
+    C1[RAW ZONE]
+    C2[CLEANED ZONE]
+    C3[CURATED ZONE]
 
-    %% PROCESSING LAYER
-    D1([Cleaning])
-    D2([Standardization])
-    D3([Classification])
-    D4([Enrichment])
+    D1[Cleaning]
+    D2[Standardization]
+    D3[Classification]
+    D4[Enrichment]
 
-    %% SERVING
-    E1([Operational Serving])
-    E2([Analytical Serving])
+    E1[Operational Serving]
+    E2[Analytical Serving]
 
-    %% ORCHESTRATION & DEPLOYMENT
-    F1([Orchestration & Monitoring])
-    G1([Deployment (Datapops)])
+    F1[Orchestration and Monitoring]
+    G1[Deployment Datapops]
 
-    %% CONNECTIONS
     A1 --> B1
     A2 --> B2
     A3 --> B2
@@ -160,7 +153,6 @@ flowchart LR
     C3 --> E1
     C3 --> E2
 
-    %% DOTTED LINES (GitHub supports this syntax)
     F1 -.-> B1
     F1 -.-> D1
     F1 -.-> C3
@@ -168,4 +160,3 @@ flowchart LR
     G1 -.-> B2
     G1 -.-> D4
     G1 -.-> E1
-```
