@@ -271,9 +271,11 @@ Ensures consistent schema, timestamps, formats.
 
 **Arrow → Classification Step**  
 Assigns complaint categories (billing, network, service, etc.).
+The classification step assigns each complaint to a meaningful category such as network, billing, customer service, or technical issues. It converts raw text into structured labels, enabling dashboards, trend analysis, and prioritization.
 
 **Arrow → Enrichment Step**  
 Adds metadata such as sentiment, severity, region, customer segment.
+The enrichment step adds additional context to each complaint, such as customer location, segment, sentiment, severity, and metadata from other systems. It transforms structured complaints into rich analytical records that support deeper insights and operational decision‑making.
 
 ---
 
