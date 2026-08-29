@@ -208,3 +208,122 @@ flowchart LR
     G1 -.-> D4
     G1 -.-> E1
     G1 -.-> E2
+
+```
+## 4. Diagram Description (What Each Stage and Arrow Represents)
+
+### Input Sources
+These four boxes represent all customer complaint channels:
+
+- Social media (real‑time)
+- Call center logs (daily batch)
+- SMS complaints (micro‑batch)
+- Website forms (batch)
+
+**Arrows → Ingestion Pipelines**  
+Each arrow shows data entering the system through the correct ingestion method:
+
+- Streaming sources → Streaming ingestion  
+- Batch sources → Batch ingestion  
+
+This ensures each source is handled according to its arrival pattern.
+
+---
+
+### Ingestion Pipelines
+
+**Streaming Ingestion Pipeline**  
+Captures real‑time social media complaints with minimal latency.
+
+**Batch Ingestion Pipeline**  
+Processes scheduled files (logs, SMS, forms), validates them, and loads them into storage.
+
+**Arrows → RAW ZONE**  
+All ingestion paths lead to the RAW ZONE, ensuring:
+
+- No transformations yet  
+- Full traceability  
+- Ability to reprocess data  
+
+---
+
+### RAW ZONE
+Stores all data exactly as received:
+
+- Raw streaming events  
+- Raw batch files  
+
+This is the “source of truth” for the entire pipeline.
+
+**Arrow → Cleaning Step**  
+Indicates the start of the transformation process.
+
+---
+
+### Processing Layer
+Each arrow represents a strict dependency — the next step cannot begin until the previous one finishes.
+
+**Cleaning Step**  
+Removes duplicates, corrupted records, missing fields.
+
+**Arrow → Standardization Step**  
+Ensures consistent schema, timestamps, formats.
+
+**Arrow → Classification Step**  
+Assigns complaint categories (billing, network, service, etc.).
+
+**Arrow → Enrichment Step**  
+Adds metadata such as sentiment, severity, region, customer segment.
+
+---
+
+### CLEANED ZONE
+Stores validated and standardized data.  
+This zone ensures consistency before analytics.
+
+---
+
+### CURATED ZONE
+Stores fully enriched, categorized datasets ready for:
+
+- Dashboards  
+- KPIs  
+- Trend analysis  
+- Root‑cause investigations  
+
+**Arrows → Serving Layer**  
+Both operational and analytical serving depend on curated data.
+
+---
+
+### Serving Layer
+
+**Operational Serving**  
+Used for real‑time dashboards, KPIs, monitoring.
+
+**Analytical Serving**  
+Used for long‑term insights, segmentation, trend analysis.
+
+---
+
+### Orchestration & Monitoring (Dotted Arrows)
+Dotted arrows show control flow, not data flow:
+
+- Scheduling  
+- Dependency management  
+- Health checks  
+- Alerts  
+
+Orchestration touches ingestion, processing, storage, and serving.
+
+---
+
+### Deployment (Datapops) (Dotted Arrows)
+Represents the production execution environment:
+
+- Governance  
+- Security  
+- Execution engine  
+- 24/7 availability  
+
+Dotted arrows show operational support across the pipeline.
