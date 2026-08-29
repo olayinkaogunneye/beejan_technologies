@@ -1,0 +1,165 @@
+# Conceptual End‑to‑End Data Pipeline for Beejan Technologies
+
+## 1. Introduction
+Beejan Technologies receives thousands of customer complaints daily from multiple channels: social media, call center logs, SMS, and website forms. These sources arrive in different formats and at different speeds, leading to siloed teams, delayed reporting, and manual spreadsheet compilation.  
+This document presents a **conceptual end‑to‑end data pipeline** designed to unify these sources, clean and enrich the data, and make it ready for operational and analytical insights.
+
+---
+
+## 2. Assumptions
+To design this conceptual pipeline, the following assumptions are made:
+
+- Social media complaints arrive continuously (streaming).  
+- Call center logs are generated daily (batch).  
+- SMS complaints arrive frequently in micro‑batches.  
+- Website form submissions are stored and exported periodically.  
+- All sources contain timestamps, customer identifiers, complaint text, and metadata.  
+- The business requires both real‑time monitoring and long‑term analytical insights.  
+- The pipeline must run independently of user laptops and be centrally orchestrated.
+
+---
+
+## 3. Design Choices & Thought Process
+
+### Step 1 — Source Identification
+The pipeline begins by identifying all complaint sources. These include streaming sources (social media) and batch sources (logs, SMS, forms). The diversity of formats and arrival speeds requires a hybrid ingestion strategy.  
+This step ensures the pipeline captures **all customer complaints**, regardless of origin.
+
+### Step 2 — Ingestion Strategy (Batch + Streaming)
+A hybrid ingestion approach is used:
+
+**Batch Ingestion** handles call center logs, SMS micro‑batches, and website form exports.  
+Batch ingestion runs on a schedule, validates incoming files, and moves them into the raw zone.
+
+**Streaming Ingestion** handles social media complaints arriving continuously.  
+Streaming ingestion processes events in near real‑time and appends them to the raw streaming zone.
+
+**Design Reasoning:**  
+Beejan’s complaints arrive at different speeds. A single ingestion method would not capture all data reliably. Using both ensures completeness and timeliness.
+
+### Step 3 — Processing / Transformation (Full Processing Layer)
+Processing transforms raw data into structured, enriched, and actionable information.
+
+- **Cleaning:** Removes duplicates, corrupted entries, missing fields, and malformed records.  
+- **Standardization:** Unifies formats, schemas, timestamps, encodings, and field names across all channels.  
+- **Classification:** Assigns complaints to categories such as network, billing, customer service, or technical issues.  
+- **Enrichment:** Adds contextual information such as customer location, segment, sentiment, and complaint severity.
+
+**Design Reasoning:**  
+Beejan needs actionable insights, not just cleaned data. Full processing ensures the pipeline produces meaningful, structured datasets ready for reporting and analysis.
+
+### Step 4 — Storage Options (Multi‑Zone Storage)
+A multi‑zone storage architecture supports the full data lifecycle.
+
+- **Raw Zone:** Stores all ingested data exactly as received. Provides traceability and auditability.  
+- **Cleaned / Standardized Zone:** Stores validated, consistent data after cleaning and standardization.  
+- **Curated / Analytics Zone:** Stores fully processed, enriched, and categorized data optimized for dashboards and analysis.
+
+**Design Reasoning:**  
+Multi‑zone storage prevents data loss, supports reprocessing, and ensures clarity between raw, cleaned, and business‑ready datasets.
+
+### Step 5 — Serving Layer (Operational + Analytical)
+The serving layer provides data to downstream users.
+
+- **Operational Serving:** Supports daily dashboards, KPIs, complaint counts, category breakdowns, and real‑time monitoring.  
+- **Analytical Serving:** Supports trend analysis, segmentation, sentiment evaluation, and root‑cause analysis.
+
+**Design Reasoning:**  
+Beejan’s teams need both short‑term operational visibility and long‑term analytical insights. A dual serving layer ensures all business needs are met.
+
+### Step 6 — Orchestration & Monitoring (Full)
+Orchestration ensures the pipeline runs reliably and in the correct order.
+
+- **Scheduling:** Batch jobs run periodically (hourly/daily). Streaming processes run continuously.  
+- **Dependency Management:** Ensures ingestion → cleaning → standardization → classification → enrichment → storage → serving occur in sequence.  
+- **Monitoring:** Tracks ingestion health, processing delays, missing files, malformed records, and serving layer freshness.  
+- **Alerting:** Notifies engineering and reporting teams of failures or anomalies.
+
+**Design Reasoning:**  
+Beejan’s current issues include silent failures and delayed reports. Full orchestration and monitoring ensure reliability and transparency.
+
+### Step 7 — Datapops (Deployment)
+Deployment ensures the pipeline runs independently and is available to the business.
+
+- **Execution Environment:** Centralized environment supporting continuous streaming and scheduled batch processing.  
+- **Pipeline Packaging:** Modular components for ingestion, processing, storage, serving, orchestration, and monitoring.  
+- **Production Readiness:** Validated for correctness, consistency, and reliability before going live.  
+- **Operational Availability:** Runs 24/7 for streaming and periodically for batch ingestion.  
+- **Governance & Access Control:** Raw zone access restricted; curated zone access open for reporting and analytics.
+
+**Design Reasoning:**  
+Deployment ensures the pipeline is stable, secure, and consistently available for downstream users.
+
+---
+
+## 4. Challenges & Unknowns
+- Social media data may vary in structure and quality.  
+- Complaint classification may require iterative refinement.  
+- Enrichment depends on the availability of customer metadata.  
+- Real‑time ingestion may experience spikes in volume.  
+- Governance rules may evolve as more teams use the pipeline.  
+- Some assumptions may change once actual systems are integrated.
+
+---
+
+## 5. Conclusion
+This conceptual pipeline provides a unified, reliable, and scalable approach to handling Beejan Technologies’ multi‑channel customer complaints. By combining batch and streaming ingestion, full processing, multi‑zone storage, dual serving layers, and robust orchestration and monitoring, the pipeline ensures that data is consistently captured, transformed, enriched, and delivered to the business for actionable insights.
+
+---
+
+## 6. Visual Explanation (Mermaid Diagram)
+```mermaid
+flowchart LR
+    subgraph Sources
+        A1[Social Media (Streaming)]
+        A2[Call Center Logs (Batch)]
+        A3[SMS Complaints (Micro-Batch)]
+        A4[Website Forms (Batch)]
+    end
+
+    subgraph Ingestion
+        B1[Streaming Ingestion]
+        B2[Batch Ingestion]
+    end
+
+    subgraph Storage
+        C1[RAW ZONE]
+        C2[CLEANED / STANDARDIZED ZONE]
+        C3[CURATED / ANALYTICS ZONE]
+    end
+
+    subgraph Processing
+        D1[Cleaning]
+        D2[Standardization]
+        D3[Classification]
+        D4[Enrichment]
+    end
+
+    subgraph Serving
+        E1[Operational Serving]
+        E2[Analytical Serving]
+    end
+
+    subgraph Orchestration
+        F1[Orchestration & Monitoring]
+    end
+
+    subgraph Deployment
+        G1[Deployment (Datapops)]
+    end
+
+    A1 --> B1
+    A2 --> B2
+    A3 --> B2
+    A4 --> B2
+    B1 --> C1
+    B2 --> C1
+    C1 --> D1 --> D2 --> D3 --> D4 --> C2 --> C3
+    C3 --> E1
+    C3 --> E2
+    F1 -.-> B1
+    F1 -.-> D1
+    F1 -.-> C3
+    G1 -.-> B1
+    G1 -.-> D1
+    G1 -.-> E1
